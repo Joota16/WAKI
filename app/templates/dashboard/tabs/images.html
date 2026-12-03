@@ -1,7 +1,7 @@
 <div class="tab-panel hidden flex flex-col gap-4" id="tab-panel-imagenes" data-cameras='{{ camera_ids | tojson }}'>
   <div>
     <h4 class="font-bold text-sm text-slate-800">Capturas y análisis de IA</h4>
-    <p id="analyses-capture-frequency" class="text-xs text-slate-600 mt-1">La cámara está programada para capturar cada {{ camera_capture_seconds }} segundos, si tiene conexión. Los informes se consultan cada 5 segundos.</p>
+    <p id="analyses-capture-frequency" class="text-xs text-slate-600 mt-1">La cámara está programada para capturar cada {{ camera_capture_seconds }} segundos.</p>
   </div>
   {% include "dashboard/partials/analysis-upload.html" %}
   <div class="flex flex-wrap gap-2" role="group" aria-label="Origen de las imágenes">

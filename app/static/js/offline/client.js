@@ -40,10 +40,13 @@ export function initOfflineReports() {
   window.addEventListener('pagehide', () => clearInterval(timer));
   window.addEventListener('pageshow', event => { if (event.persisted) timer = setInterval(() => kick(), 15000); });
   workerReady.then(registration => {
+    const announce = () => document.dispatchEvent(new Event('offline-ready-changed'));
+    const watch = worker => worker?.addEventListener('statechange', announce);
+    [registration?.installing, registration?.waiting, registration?.active].forEach(watch);
     registration?.addEventListener('updatefound', () => {
-      registration.installing?.addEventListener('statechange', () => document.dispatchEvent(new Event('offline-ready-changed')));
+      watch(registration.installing);
     });
-    document.dispatchEvent(new Event('offline-ready-changed'));
+    announce();
     kick();
   });
   kick();

@@ -18,7 +18,7 @@ export function initOutboxView({ onEdit }) {
     if (!('caches' in window)) return;
     try {
       const names = (await caches.keys()).filter(name => name.startsWith('waki-report-form-'));
-      const available = navigator.serviceWorker?.controller && names.length
+      const available = navigator.serviceWorker?.controller?.state === 'activated' && names.length
         && await (await caches.open(names[names.length - 1])).match('/reportar');
       ready.textContent = available ? 'Formulario preparado para abrirse sin conexión en este navegador.'
         : 'Abre WAKI con conexión y espera a que el formulario quede preparado para usarlo sin internet.';

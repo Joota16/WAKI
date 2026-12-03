@@ -4,7 +4,7 @@ import { initAdmin } from './admin.js';
 import { initPublicReports } from './reports.js';
 import { initAccountPages } from './account-pages.js';
 import { initHeader } from './header.js';
-import { initPWA } from './pwa.js';
+import { initPWA } from './pwa.js?v=install-2';
 import { initNearbyNotifications } from './nearby-notifications.js';
 import { initOfflineReports } from '../offline/client.js';
 

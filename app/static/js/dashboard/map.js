@@ -98,7 +98,7 @@ export function createRiverMap(onSelect) {
         html: '<div class="bg-sky-600 border-2 border-white rounded-full w-6 h-6 flex items-center justify-center text-white text-xs font-bold shadow-md">💬</div>',
         iconSize: [24, 24], iconAnchor: [12, 12],
       });
-      reportMarkers.push(L.marker([report.latitude, report.longitude], { icon }).addTo(map).bindPopup(popup));
+      reportMarkers.push(L.marker([report.latitude, report.longitude], { icon, zIndexOffset: 1000 }).addTo(map).bindPopup(popup));
     }
   }
 
@@ -139,7 +139,6 @@ export function createRiverMap(onSelect) {
       document.getElementById('map-risk-legend').classList.toggle('hidden', mode === 'reports');
       if (mode === 'reports') {
         drawReports();
-        if (reportMarkers.length) map.fitBounds(L.featureGroup(reportMarkers).getBounds(), { padding: [45, 100], maxZoom: 14 });
       }
     },
   };

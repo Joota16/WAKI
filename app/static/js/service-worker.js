@@ -1,5 +1,5 @@
 // Solo se guardan recursos públicos y el formulario anónimo; nunca cuentas ni APIs.
-importScripts('/static/js/offline/outbox.js', '/static/js/offline/sync.js');
+importScripts('/static/js/offline/outbox.js?v=__WAKI_OFFLINE_VERSION__', '/static/js/offline/sync.js?v=__WAKI_OFFLINE_VERSION__');
 const FORM_CACHE = 'waki-report-form-__WAKI_OFFLINE_VERSION__';
 
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -7,7 +7,13 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   if (!response.ok) throw Error('No se pudo preparar el formulario sin conexión.');
   const { assets } = await response.json();
   const cache = await caches.open(FORM_CACHE);
-  await cache.addAll([...assets, '/reportar'].map(url => new Request(url, { cache: 'reload', credentials: 'omit' })));
+  const resources = assets.map(path => {
+    const url = new URL(path, self.location.origin);
+    url.searchParams.set('offline', FORM_CACHE);
+    return new Request(url, { cache: 'reload', credentials: 'omit' });
+  });
+  resources.push(new Request('/reportar', { cache: 'reload', credentials: 'omit' }));
+  await cache.addAll(resources);
   await self.skipWaiting();
 })()));
 
@@ -30,12 +36,12 @@ self.addEventListener('fetch', event => {
     })());
   } else if (url.pathname.startsWith('/static/')) {
     event.respondWith((async () => {
-      const stored = await (await caches.open(FORM_CACHE)).match(request);
+      const stored = await (await caches.open(FORM_CACHE)).match(request, { ignoreSearch: true });
       return stored || fetch(request);
     })());
   } else if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(async () => {
-      const page = await (await caches.open(FORM_CACHE)).match('/static/offline.html');
+      const page = await (await caches.open(FORM_CACHE)).match('/static/offline.html', { ignoreSearch: true });
       return page || Response.error();
     }));
   }
@@ -63,7 +69,7 @@ self.addEventListener('push', event => {
       if (response.ok && !(await response.json()).items.some(item => item.id === notice.id && item.active)) return;
     } catch { /* El mensaje tiene una vigencia corta en el servicio de entrega. */ }
     await self.registration.showNotification(notice.title || 'Aviso cercano de WAKI', {
-      body: notice.body, icon: '/static/img/icons/waki-192.png', badge: '/static/img/icons/waki-192.png',
+      body: notice.body, icon: '/static/img/icons/waki-bf4be11c95-192.png', badge: '/static/img/icons/waki-bf4be11c95-192.png',
       tag: `waki-alert-${notice.id}`, data: { url: `/?aviso=${encodeURIComponent(notice.id)}` },
     });
   })());
