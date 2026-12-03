@@ -1,7 +1,11 @@
 """Lee la serie pública del gráfico; no accede a tablas protegidas por CAPTCHA."""
 import asyncio
+import base64
 from datetime import date, datetime
+import hashlib
 import json
+import os
+from pathlib import Path
 import re
 import unicodedata
 from zoneinfo import ZoneInfo
@@ -85,6 +89,9 @@ class SenamhiProvider:
         self.transport = transport
 
     async def get_public_document(self, url: str, accept: str = "text/html") -> bytes:
+        relay_file = os.environ.get("SENAMHI_RELAY_FILE", "").strip()
+        if relay_file:
+            return self.get_relay_document(Path(relay_file), url, accept)
         # El timeout total también limita una respuesta que gotee indefinidamente.
         async with asyncio.timeout(20):
             async with httpx.AsyncClient(transport=self.transport, timeout=12, follow_redirects=False, headers={
@@ -100,6 +107,31 @@ class SenamhiProvider:
                         if len(content) > 512 * 1024:
                             raise InvalidStationData("Respuesta demasiado grande.")
         return bytes(content)
+
+    @staticmethod
+    def get_relay_document(path: Path, url: str, accept: str) -> bytes:
+        """Documentos oficiales recogidos por SSH; nunca se aceptan copias vencidas."""
+        try:
+            if path.stat().st_size > 5 * 1024 * 1024:
+                raise ValueError("Paquete demasiado grande")
+            bundle = json.loads(path.read_text())
+            if bundle.get("version") != 1:
+                raise ValueError("Versión no admitida")
+            document = bundle["documents"][url]
+            fetched = datetime.fromisoformat(document["fetched_at"])
+            if fetched.tzinfo is None:
+                raise ValueError("Fecha de consulta sin zona horaria")
+            age = (datetime.now(fetched.tzinfo) - fetched).total_seconds()
+            if not -300 <= age <= 7200:
+                raise ValueError("La copia tiene más de dos horas o una fecha futura")
+            if document["content_type"] != accept:
+                raise ValueError("Formato incompatible")
+            content = base64.b64decode(document["body"], validate=True)
+            if len(content) > 512 * 1024 or hashlib.sha256(content).hexdigest() != document["sha256"]:
+                raise ValueError("Documento incompleto o alterado")
+            return content
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise InvalidStationData(f"El recolector SENAMHI no tiene un documento reciente válido: {exc}") from exc
 
     async def fetch(self, station: HydrologicalStation) -> list[DailyLevel]:
         content = await self.get_public_document(station.source_url)

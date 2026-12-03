@@ -40,10 +40,16 @@
   <div class="site-dialog-body">
     <p id="pwa-install-description">Agrega WAKI a tu pantalla de inicio para abrirlo como una aplicación.</p>
     <p id="pwa-open-safari" hidden>Abre esta página en Safari para instalar WAKI.</p>
-    <ol class="pwa-install-steps">
+    <p id="pwa-https-required" hidden>Para instalar WAKI, abre primero su dirección HTTPS en tu navegador.</p>
+    <ol id="pwa-ios-steps" class="pwa-install-steps" hidden>
       <li>En Safari, toca <strong>Compartir</strong>.</li>
       <li>Selecciona <strong>Agregar a Inicio</strong> y confirma con <strong>Agregar</strong>.</li>
     </ol>
+    <div id="pwa-browser-steps" hidden>
+      <p>En Chrome o Edge, abre el menú <strong>⋮</strong> o <strong>…</strong> y busca <strong>Instalar WAKI</strong>, <strong>Instalar aplicación</strong> o <strong>Agregar a la pantalla de inicio</strong>. También puede aparecer un icono de instalación junto a la dirección.</p>
+      <p>En Safari para Mac, abre <strong>Archivo → Añadir al Dock</strong>.</p>
+      <p>Si no aparece la opción, prueba abrir esta página en Chrome o Edge actualizado, fuera del navegador de otra aplicación.</p>
+    </div>
     <p class="site-muted">WAKI necesita conexión a internet.</p>
   </div>
 </dialog>

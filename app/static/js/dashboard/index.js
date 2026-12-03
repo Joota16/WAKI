@@ -1,5 +1,5 @@
 import { RIVERS_DATA } from './data.js';
-import { createRiverMap } from './map.js';
+import { createRiverMap } from './map.js?v=reports-layer-1';
 import { renderRiver, switchTab } from './view.js';
 import { initRecentReports } from './reports.js';
 import { HYDROLOGICAL_STATIONS } from './stations-data.js';
@@ -7,7 +7,7 @@ import { initWaterLevel } from './water-level.js';
 import { initDischarge } from './discharge.js';
 import { initWeather } from './weather.js';
 import { initCamera } from './camera.js';
-import { initAnalyses } from './analyses.js';
+import { initAnalyses } from './analyses.js?v=copy-2';
 import { initAttention } from './attention.js';
 import { initMeasurementHistory } from './measurement-history.js';
 

@@ -329,10 +329,47 @@ def test_pending_survives_closing_and_relaunching_browser(browser, server, tmp_p
     try:
         context.set_offline(True)
         page = context.new_page()
-        page.goto(server[0] + '/reportar')
+        page.goto(server[0] + '/')
+        assert page.get_by_role('heading', name='Estás sin conexión').is_visible()
+        page.get_by_role('link', name='Abrir formulario y mis envíos').click()
         page.wait_for_function('globalThis.WakiOutbox !== undefined')
         restored = rows(page)[0]
         assert restored['id'] == item['id'] and restored['state'] == 'pending'
         assert page.evaluate('(id) => WakiOutbox.get(id).then(row => row.files.length)', item['id']) == 1
     finally:
         context.close()
+
+
+def test_app_start_offline_opens_form_without_map_and_syncs(context, server):
+    page = context.new_page()
+    # La primera visita al dashboard prepara el formulario; no hace falta abrirlo antes.
+    page.goto(server[0] + '/')
+    page.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
+    before = report_count(server)
+    prepared = page.evaluate("""async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      const name = (await caches.keys()).find(name => name.startsWith('waki-report-form-'));
+      return { state: registration.active.state, fallback: !!(await (await caches.open(name)).match('/static/offline.html', {ignoreSearch: true})) };
+    }""")
+    assert prepared == {'state': 'activated', 'fallback': True}
+    context.set_offline(True)
+    page.goto(server[0] + '/')
+    assert page.get_by_role('heading', name='Estás sin conexión').is_visible()
+    assert page.locator('#map').count() == 0
+    page.get_by_role('link', name='Abrir formulario y mis envíos').click()
+    page.wait_for_function('globalThis.WakiOutbox !== undefined')
+    # La plantilla usa un script con versión en la URL: también debe salir de caché.
+    page.wait_for_function("!document.getElementById('pwa-install-button').hidden")
+    assert page.evaluate("fetch('/static/js/site/index.js?v=install-2').then(r => r.ok)")
+    fill(page, 'Prueba de apertura offline desde el inicio de WAKI')
+    page.locator('#btnSubmitCitizen').click()
+    local = wait_rows(page, lambda items: len(items) == 1)[0]
+    assert local['state'] in ('pending', 'sending')
+    assert page.evaluate('(id) => WakiOutbox.get(id).then(row => row.files.length)', local['id']) == 1
+    assert report_count(server) == before
+    context.set_offline(False)
+    sent = wait_rows(page, lambda items: items and items[0]['state'] == 'sent', timeout=60)[0]
+    assert sent['id'] == local['id'] and sent['serverId']
+    with sqlite3.connect(server[1] / 'waki.sqlite3') as db:
+        assert db.execute('SELECT COUNT(*) FROM reports WHERE request_key=?', (local['id'],)).fetchone()[0] == 1
+    assert report_count(server) == before + 1

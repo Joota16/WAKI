@@ -8,9 +8,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="WAKI">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="manifest" href="{{ url_for('static', path='manifest.webmanifest').path }}">
-    <link rel="icon" type="image/png" href="{{ url_for('static', path='img/waki-logo.png').path }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', path='img/icons/waki-apple-180.png').path }}">
+    <link rel="manifest" href="{{ url_for('static', path='manifest-bf4be11c95.webmanifest').path }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', path='img/icons/waki-bf4be11c95-favicon-32.png').path }}">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', path='img/icons/waki-bf4be11c95.ico').path }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', path='img/icons/waki-bf4be11c95-apple-180.png').path }}">
     <title>{% block title %}WAKI{% endblock %}</title>
     {% block head %}{% endblock %}
     <link rel="stylesheet" href="{{ url_for('static', path='css/base.css').path }}">
@@ -23,7 +24,7 @@
     {% block content %}{% endblock %}
     {% include "shared/dialogs.html" %}
     {% block scripts %}{% endblock %}
-    <script type="module" src="{{ url_for('static', path='js/site/index.js').path }}"></script>
+    <script type="module" src="{{ url_for('static', path='js/site/index.js').path }}?v=offline-1"></script>
   </body>
 </html>
 

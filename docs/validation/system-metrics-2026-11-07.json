@@ -1,0 +1,157 @@
+{
+  "started_at": "2026-11-07T21:50:43.744112-05:00",
+  "environment": {
+    "scope": "local controlled test, loopback HTTP, temporary SQLite",
+    "python": "3.12.3",
+    "system": "Linux",
+    "chrome": "Google Chrome 151.0.7922.71",
+    "senamhi_enabled": false,
+    "ai_enabled": false,
+    "push_enabled": false,
+    "offline_photo": "synthetic JPEG 640x480, one per report",
+    "offline_background_sync": "disabled; application foreground retries are observed",
+    "offline_viewport": "390x844; Chrome desktop emulating mobile viewport"
+  },
+  "protocol": {
+    "http_requests": 1000,
+    "http_concurrency": 10,
+    "health_probes": 120,
+    "health_interval_seconds": 1,
+    "offline_reports": 100,
+    "offline_scenarios": {
+      "reconnect": 30,
+      "close_page": 30,
+      "restart_browser": 40
+    }
+  },
+  "http": {
+    "attempts": 1000,
+    "successful": 1000,
+    "success_percent": 100.0,
+    "latency_ms": {
+      "p50": 10.502,
+      "p95": 20.485,
+      "p99": 30.365
+    },
+    "status_counts": {
+      "200": 1000
+    },
+    "by_route": {
+      "/api/health": {
+        "attempts": 167,
+        "successful": 167,
+        "success_percent": 100.0,
+        "latency_ms": {
+          "p50": 8.474,
+          "p95": 16.149,
+          "p99": 20.514
+        },
+        "status_counts": {
+          "200": 167
+        }
+      },
+      "/api/reports": {
+        "attempts": 167,
+        "successful": 167,
+        "success_percent": 100.0,
+        "latency_ms": {
+          "p50": 14.316,
+          "p95": 23.931,
+          "p99": 42.938
+        },
+        "status_counts": {
+          "200": 167
+        }
+      },
+      "/api/cameras/chillon-01/latest": {
+        "attempts": 167,
+        "successful": 167,
+        "success_percent": 100.0,
+        "latency_ms": {
+          "p50": 11.29,
+          "p95": 20.084,
+          "p99": 40.213
+        },
+        "status_counts": {
+          "200": 167
+        }
+      },
+      "/api/hydrology/chillon": {
+        "attempts": 167,
+        "successful": 167,
+        "success_percent": 100.0,
+        "latency_ms": {
+          "p50": 12.192,
+          "p95": 21.283,
+          "p99": 40.681
+        },
+        "status_counts": {
+          "200": 167
+        }
+      },
+      "/": {
+        "attempts": 166,
+        "successful": 166,
+        "success_percent": 100.0,
+        "latency_ms": {
+          "p50": 8.793,
+          "p95": 16.773,
+          "p99": 37.131
+        },
+        "status_counts": {
+          "200": 166
+        }
+      },
+      "/reportar": {
+        "attempts": 166,
+        "successful": 166,
+        "success_percent": 100.0,
+        "latency_ms": {
+          "p50": 9.175,
+          "p95": 17.976,
+          "p99": 32.741
+        },
+        "status_counts": {
+          "200": 166
+        }
+      }
+    }
+  },
+  "offline": {
+    "reports": 100,
+    "recovered_intact": 100,
+    "recovery_percent": 100.0,
+    "duplicate_rows": 0,
+    "by_scenario": {
+      "reconnect": {
+        "reports": 30,
+        "recovered_intact": 30,
+        "batch_recovery_ms": 41891.618
+      },
+      "close_page": {
+        "reports": 30,
+        "recovered_intact": 30,
+        "batch_recovery_ms": 30091.218
+      },
+      "restart_browser": {
+        "reports": 40,
+        "recovered_intact": 40,
+        "batch_recovery_ms": 45058.427
+      }
+    }
+  },
+  "health": {
+    "attempts": 120,
+    "successful": 120,
+    "success_percent": 100.0,
+    "latency_ms": {
+      "p50": 2.246,
+      "p95": 4.816,
+      "p99": 6.049
+    },
+    "status_counts": {
+      "200": 120
+    }
+  },
+  "finished_at": "2026-11-07T21:52:56.145072-05:00"
+}
